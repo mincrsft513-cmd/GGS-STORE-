@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إتمام الشراء - GGS Store</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #cce7ff; margin:0; padding:0; }
+  header { background: #005f99; color: #fff; text-align:center; padding:15px; font-size:1.5em; }
+  .container { max-width:600px; margin:30px auto; background:#fff; padding:20px; border-radius:12px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+  h2 { text-align:center; }
+  .cart-item { display:flex; align-items:center; margin-bottom:10px; gap:10px; }
+  .cart-item img { width:60px; height:60px; object-fit:contain; border-radius:8px; background:#f8f8f8; }
+  label { font-weight:bold; display:block; margin:10px 0 5px; }
+  input, button { width:100%; padding:10px; margin-bottom:15px; border-radius:8px; border:1px solid #ccc; }
+  button { background:#4CAF50; color:#fff; font-weight:bold; cursor:pointer; transition:0.3s; }
+  button:hover { background:#45a049; }
+  .avatar-preview { text-align:center; margin:20px 0; }
+  .avatar-preview img { border-radius:50%; border:3px solid #005f99; max-width:150px; }
+  .success { text-align:center; padding:20px; background:#e6ffe6; border:1px solid #4CAF50; border-radius:10px; display:none; }
+</style>
+</head>
+<body>
+
+<header>إتمام الشراء</header>
+
+<div class="container">
+  <h2>منتجات السلة</h2>
+  <div id="cartItems"></div>
+
+  <form id="checkoutForm">
+    <label>اسم مستخدم روبلوكس:</label>
+    <input type="text" id="robloxUser" placeholder="ادخل يوزرك" required>
+
+    <label>صورة سكن روبلوكس:</label>
+    <input type="file" id="skinImage" accept="image/*" required>
+    <div class="avatar-preview" id="avatarPreview"></div>
+
+    <label>البريد الإلكتروني:</label>
+    <input type="email" id="email" placeholder="example@gmail.com" required>
+
+    <button type="submit">إتمام الشراء</button>
+  </form>
+
+  <div class="success" id="successMsg">
+    ✅ تم إرسال طلبك بنجاح!  
+    <br><br>
+    <a href="products.html" style="display:inline-block;background:#4CAF50;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold;">العودة إلى صفحة المنتجات</a>
+  </div>
+</div>
+
+<script>
+  // جلب المنتجات من localStorage وعرضها
+  const cartItemsDiv = document.getElementById("cartItems");
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  let total = 0;
+
+  if(cart.length === 0){
+    cartItemsDiv.innerHTML = "<p>السلة فارغة</p>";
+  } else {
+    cart.forEach(item => {
+      total += item.price * item.qty;
+      cartItemsDiv.innerHTML += `
+        <div class="cart-item">
+          <img src="${item.img}" alt="${item.name}">
+          <div>
+            <div><strong>${item.name}</strong></div>
+            <div>${item.qty} × ${item.price.toFixed(3)} OMR</div>
+          </div>
+        </div>`;
+    });
+    cartItemsDiv.innerHTML += `<p><strong>الإجمالي: ${total.toFixed(3)} OMR</strong></p>`;
+  }
+
+  const skinInput = document.getElementById("skinImage");
+  const avatarPreview = document.getElementById("avatarPreview");
+
+  skinInput.addEventListener("change", function() {
+    const file = this.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        avatarPreview.innerHTML = `<img src="${e.target.result}" alt="صورة السكن">`;
+      }
+      reader.readAsDataURL(file);
+    }
+  });
+
+  document.getElementById("checkoutForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    if(cart.length === 0){
+      alert("السلة فارغة!");
+      return;
+    }
+
+    const username = document.getElementById("robloxUser").value;
+    const email = document.getElementById("email").value;
+    const skinFile = skinInput.files[0];
+    
+    if(!skinFile){
+      alert("❌ الرجاء رفع صورة السكن!");
+      return;
+    }
+
+    const webhookUrl = "https://discord.com/api/webhooks/1417354980129636353/nik0NCyXjiw-0F9CfehQJmAP_ktioWImFteXVD-823u1AFtu5Sd3rgqjaFpzLhKpG4WL";
+
+    const reader = new FileReader();
+    reader.onload = function() {
+      let description = cart.map(item => `${item.qty} × ${item.name} = ${(item.price*item.qty).toFixed(3)} OMR`).join("\n");
+      description += `\n**الإجمالي:** ${total.toFixed(3)} OMR`;
+
+      const payload = {
+        content: `**طلب جديد ✅**\n👤 يوزر روبلوكس: ${username}\n📧 البريد الإلكتروني: ${email}`,
+        embeds: [{
+          title: "تفاصيل الطلب",
+          description: description,
+          image: { url: reader.result },
+          color: 5814783
+        }]
+      };
+
+      fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(()=>{
+        document.getElementById("checkoutForm").style.display = "none";
+        cartItemsDiv.style.display = "none";
+        document.getElementById("successMsg").style.display = "block";
+        localStorage.removeItem('cart'); // تفريغ السلة
+      }).catch(err=>{
+        alert("❌ حدث خطأ أثناء إرسال الطلب");
+        console.error(err);
+      });
+    }
+    reader.readAsDataURL(skinFile);
+  });
+</script>
+
+</body>
+</html>

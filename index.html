@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GGS Store - الرئيسية</title>
+  <style>
+    body { margin:0; font-family:Arial, sans-serif; background:#cce7ff; }
+    nav { display:flex; justify-content:center; background:#005f99; position:sticky; top:0; z-index:10; }
+    nav a { color:white; text-decoration:none; margin:10px 20px; font-weight:bold; }
+    nav a:hover { text-decoration:underline; }
+    #home { height:100vh; background:url('home-bg.png') center/cover; color:white;
+            display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+    #home h1 { font-size:4em; margin:0; text-shadow:2px 2px 6px #000; }
+    #home p { font-size:1.5em; margin:10px 0 30px; text-shadow:1px 1px 3px #000; }
+    .browse-btn { display:inline-block; background:#4CAF50; color:#fff; padding:15px 40px;
+                  font-size:1.4em; font-weight:bold; text-decoration:none; border-radius:10px; transition:0.3s; }
+    .browse-btn:hover { background:#45a049; transform:scale(1.05); }
+    footer { background:#007acc; color:white; text-align:center; padding:10px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="products.html">الحيوانات</a>
+    <a href="about.html">من نحن</a>
+    <a href="contact.html">تواصل معنا</a>
+  </nav>
+
+  <section id="home">
+    <h1>GGS Store</h1>
+    <p>مغامرة ألعاب Grow a Garden بانتظارك!</p>
+    <a href="products.html" class="browse-btn">تصفح الحيوانات</a>
+  </section>
+
+  <footer>جميع الحقوق محفوظة © 2025</footer>
+</body>
+</html>
